@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+
+{% block content %}
+<h1>تعديل مركبة رقم {{ vehicle['id'] }}</h1>
+
+<form method="post" style="background:#fff; padding:15px; border-radius:8px;">
+    <label>اسم المركبة / رقمها:</label><br>
+    <input type="text" name="name" required value="{{ vehicle['name'] }}"><br>
+
+    <label>كم متر مياه:</label><br>
+    <input type="number" step="0.01" name="water_m3" value="{{ vehicle['water_m3'] }}"><br>
+
+    <label>ملاحظات:</label><br>
+    <input type="text" name="notes" style="width:100%; max-width:400px;" value="{{ vehicle['notes'] }}"><br>
+
+    <button type="submit">حفظ التعديل</button>
+</form>
+{% endblock %}

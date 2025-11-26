@@ -1,0 +1,100 @@
+{% extends "base.html" %}
+
+{% block content %}
+<h1>قسم المصاريف</h1>
+
+<div class="no-print" style="display:flex; flex-wrap:wrap; gap:20px; margin-bottom:15px;">
+
+    <!-- إضافة نوع مصروف -->
+    <div style="background:#fff; padding:15px; border-radius:8px; flex:1; min-width:260px;">
+        <h3>إضافة نوع مصروف</h3>
+        <form method="post">
+            <input type="hidden" name="form_type" value="add_type">
+            <label>اسم النوع:</label><br>
+            <input type="text" name="name" required style="width:100%;"><br>
+            <button type="submit">حفظ النوع</button>
+        </form>
+        <p style="font-size:12px; color:#666;">(مثال: مازوت، صيانة، رواتب...)</p>
+    </div>
+
+    <!-- إضافة مصروف -->
+    <div style="background:#fff; padding:15px; border-radius:8px; flex:1; min-width:260px;">
+        <h3>إضافة مصروف</h3>
+        <form method="post">
+            <input type="hidden" name="form_type" value="add_expense">
+
+            <label>نوع المصروف:</label><br>
+            <select name="expense_type_id" style="width:100%; margin-bottom:6px;">
+                <option value="">بدون نوع</option>
+                {% for t in expense_types %}
+                    <option value="{{ t['id'] }}">{{ t['name'] }}</option>
+                {% endfor %}
+            </select><br>
+
+            <label>المستلم:</label><br>
+            <input type="text" name="receiver" style="width:100%;"><br>
+
+            <label>المبلغ:</label><br>
+            <input type="number" step="0.01" name="amount" required style="width:100%;"><br>
+
+            <label>الوصف:</label><br>
+            <input type="text" name="description" style="width:100%;"><br>
+
+            <button type="submit">حفظ المصروف</button>
+        </form>
+    </div>
+
+</div>
+
+<div class="no-print" style="margin-bottom:10px;">
+    <button onclick="window.print()">طباعة الجدول</button>
+    <input id="expSearch" type="text" placeholder="ابحث في كل الأعمدة..." style="margin-right:10px; width:250px;">
+</div>
+
+<table id="expTable">
+    <thead>
+    <tr>
+        <th>التاريخ</th>
+        <th>نوع المصروف</th>
+        <th>المستلم</th>
+        <th>المبلغ</th>
+        <th>الوصف</th>
+        <th class="no-print">إجراءات</th>
+    </tr>
+    </thead>
+    <tbody>
+    {% for e in expenses %}
+    <tr>
+        <td>{{ e['date'] }}</td>
+        <td>{{ e['expense_type_name'] or '' }}</td>
+        <td>{{ e['receiver'] }}</td>
+        <td>{{ e['amount'] }}</td>
+        <td>{{ e['description'] }}</td>
+        <td class="no-print">
+            <a href="{{ url_for('edit_expense', exp_id=e['id']) }}">تعديل</a>
+            <form method="post" action="{{ url_for('delete_expense', exp_id=e['id']) }}"
+                  style="display:inline;" onsubmit="return confirm('حذف هذا المصروف؟');">
+                <button type="submit">حذف</button>
+            </form>
+        </td>
+    </tr>
+    {% endfor %}
+    </tbody>
+</table>
+
+<script>
+    const expSearch = document.getElementById('expSearch');
+    const expRows = document.querySelectorAll('#expTable tbody tr');
+
+    if (expSearch) {
+        expSearch.addEventListener('input', () => {
+            const val = expSearch.value.toLowerCase();
+            expRows.forEach(row => {
+                const text = row.innerText.toLowerCase();
+                row.style.display = text.includes(val) ? '' : 'none';
+            });
+        });
+    }
+</script>
+
+{% endblock %}

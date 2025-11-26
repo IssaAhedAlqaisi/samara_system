@@ -1,0 +1,200 @@
+{% extends "base.html" %}
+
+{% block content %}
+<h1>قسم المركبات و تتبع العدادات</h1>
+
+<div class="no-print" style="display:flex; flex-wrap:wrap; gap:20px; margin-bottom:15px;">
+
+    <!-- إضافة مركبة -->
+    <div style="background:#fff; padding:15px; border-radius:8px; flex:1; min-width:260px;">
+        <h3>إضافة مركبة</h3>
+        <form method="post">
+            <input type="hidden" name="form_type" value="add_vehicle">
+
+            <label>اسم المركبة / رقمها:</label><br>
+            <input type="text" name="name" required style="width:100%;"><br>
+
+            <label>كم متر مياه (اختياري):</label><br>
+            <input type="number" step="0.01" name="water_m3" style="width:100%;"><br>
+
+            <label>ملاحظات:</label><br>
+            <input type="text" name="notes" style="width:100%;"><br>
+
+            <button type="submit">حفظ المركبة</button>
+        </form>
+    </div>
+
+    <!-- إضافة سائق -->
+    <div style="background:#fff; padding:15px; border-radius:8px; flex:1; min-width:260px;">
+        <h3>إضافة سائق</h3>
+        <form method="post">
+            <input type="hidden" name="form_type" value="add_driver">
+
+            <label>اسم السائق:</label><br>
+            <input type="text" name="name" required style="width:100%;"><br>
+
+            <label>رقم الهاتف:</label><br>
+            <input type="text" name="phone" style="width:100%;"><br>
+
+            <label>المركبة المرتبطة:</label><br>
+            <select name="vehicle_id" style="width:100%; margin-bottom:6px;">
+                <option value="">بدون مركبة</option>
+                {% for v in vehicles %}
+                    <option value="{{ v['id'] }}">{{ v['name'] }}</option>
+                {% endfor %}
+            </select><br>
+
+            <label>ملاحظات:</label><br>
+            <input type="text" name="notes" style="width:100%;"><br>
+
+            <button type="submit">حفظ السائق</button>
+        </form>
+    </div>
+
+</div>
+
+<h3>قائمة المركبات</h3>
+<table>
+    <thead>
+    <tr>
+        <th>الرقم</th>
+        <th>المركبة</th>
+        <th>كمية المياه</th>
+        <th>ملاحظات</th>
+        <th class="no-print">إجراءات</th>
+    </tr>
+    </thead>
+    <tbody>
+    {% for v in vehicles %}
+    <tr>
+        <td>{{ v['id'] }}</td>
+        <td>{{ v['name'] }}</td>
+        <td>{{ v['water_m3'] }}</td>
+        <td>{{ v['notes'] }}</td>
+        <td class="no-print">
+            <a href="{{ url_for('edit_vehicle', veh_id=v['id']) }}">تعديل</a>
+            <form method="post" action="{{ url_for('delete_vehicle', veh_id=v['id']) }}"
+                  style="display:inline;" onsubmit="return confirm('حذف هذه المركبة مع سجلاتها؟');">
+                <button type="submit">حذف</button>
+            </form>
+        </td>
+    </tr>
+    {% endfor %}
+    </tbody>
+</table>
+
+<hr>
+
+<h3>قائمة السائقين</h3>
+<table>
+    <thead>
+    <tr>
+        <th>الرقم</th>
+        <th>اسم السائق</th>
+        <th>الهاتف</th>
+        <th>المركبة</th>
+        <th>ملاحظات</th>
+    </tr>
+    </thead>
+    <tbody>
+    {% for d in drivers %}
+    <tr>
+        <td>{{ d['id'] }}</td>
+        <td>{{ d['name'] }}</td>
+        <td>{{ d['phone'] }}</td>
+        <td>{{ d['vehicle_name'] or 'بدون' }}</td>
+        <td>{{ d['notes'] }}</td>
+    </tr>
+    {% endfor %}
+    </tbody>
+</table>
+
+<hr>
+
+<div class="no-print" style="background:#fff; padding:15px; border-radius:8px; margin-bottom:15px;">
+    <h3>إضافة سجل عداد</h3>
+    <form method="post">
+        <input type="hidden" name="form_type" value="add_meter">
+
+        <label>التاريخ:</label><br>
+        <input type="date" name="date" style="width:100%; max-width:200px;"><br>
+
+        <label>المركبة:</label><br>
+        <select name="vehicle_id" required style="width:100%; margin-bottom:6px;">
+            {% for v in vehicles %}
+                <option value="{{ v['id'] }}">{{ v['name'] }}</option>
+            {% endfor %}
+        </select><br>
+
+        <label>السائق:</label><br>
+        <select name="driver_id" style="width:100%; margin-bottom:6px;">
+            <option value="">بدون سائق</option>
+            {% for d in drivers %}
+                <option value="{{ d['id'] }}">{{ d['name'] }}</option>
+            {% endfor %}
+        </select><br>
+
+        <label>العداد عند البداية:</label><br>
+        <input type="number" step="0.01" name="start_meter" required style="width:100%;"><br>
+
+        <label>العداد عند النهاية:</label><br>
+        <input type="number" step="0.01" name="end_meter" required style="width:100%;"><br>
+
+        <button type="submit">حفظ السجل</button>
+    </form>
+</div>
+
+<div class="no-print" style="margin-bottom:10px;">
+    <button onclick="window.print()">طباعة جدول العدادات</button>
+    <input id="meterSearch" type="text" placeholder="ابحث في العدادات..." style="margin-right:10px; width:250px;">
+</div>
+
+<table id="meterTable">
+    <thead>
+    <tr>
+        <th>التاريخ</th>
+        <th>المركبة</th>
+        <th>السائق</th>
+        <th>بداية العداد</th>
+        <th>نهاية العداد</th>
+        <th>كم قطع</th>
+        <th class="no-print">إجراءات</th>
+    </tr>
+    </thead>
+    <tbody>
+    {% for m in meters %}
+    <tr>
+        <td>{{ m['date'] }}</td>
+        <td>{{ m['vehicle_name'] }}</td>
+        <td>{{ m['driver_name'] or 'بدون' }}</td>
+        <td>{{ m['start_meter'] }}</td>
+        <td>{{ m['end_meter'] }}</td>
+        <td>{{ m['distance'] }}</td>
+        <td class="no-print">
+            <a href="{{ url_for('edit_meter', log_id=m['id']) }}">تعديل</a>
+            <form method="post" action="{{ url_for('delete_meter', log_id=m['id']) }}"
+                  style="display:inline;" onsubmit="return confirm('حذف هذا السجل؟');">
+                <button type="submit">حذف</button>
+            </form>
+        </td>
+    </tr>
+    {% endfor %}
+    </tbody>
+</table>
+
+<script>
+    const meterSearch = document.getElementById('meterSearch');
+    const meterRows = document.querySelectorAll('#meterTable tbody tr');
+
+    if (meterSearch) {
+        meterSearch.addEventListener('input', () => {
+            const val = meterSearch.value.toLowerCase();
+            meterRows.forEach(row => {
+                const text = row.innerText.toLowerCase();
+                row.style.display = text.includes(val) ? '' : 'none';
+            });
+        });
+    }
+</script>
+
+{% endblock %}

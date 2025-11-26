@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+
+{% block content %}
+<h1>قسم الذمم</h1>
+
+<div class="no-print" style="background:#fff; padding:15px; border-radius:8px; margin-bottom:15px;">
+    <h3>تصفية حسب العميل</h3>
+    <form method="get">
+        <label>العميل:</label>
+        <select name="customer_id" style="min-width:220px; margin-inline:10px;">
+            <option value="">كل العملاء</option>
+            {% for c in customers %}
+                <option value="{{ c['id'] }}" {% if customer_id and customer_id|int == c['id'] %}selected{% endif %}>
+                    {{ c['name'] }}
+                </option>
+            {% endfor %}
+        </select>
+        <button type="submit">تطبيق</button>
+    </form>
+</div>
+
+<div style="background:#fff; padding:15px; border-radius:8px; margin-bottom:15px;">
+    <h3>ملخص الذمم</h3>
+    {% if customer_id %}
+        <p>مجموع الذمم على العميل المحدد: <b style="color:red;">{{ total_debt }}</b></p>
+    {% else %}
+        <p>مجموع كل الذمم على جميع العملاء: <b style="color:red;">{{ total_debt }}</b></p>
+    {% endif %}
+</div>
+
+<div class="no-print" style="margin-bottom:10px;">
+    <button onclick="window.print()">طباعة الجدول</button>
+    <input id="debtsSearch" type="text" placeholder="ابحث في كل الأعمدة..." style="margin-right:10px; width:250px;">
+</div>
+
+<table id="debtsTable">
+    <thead>
+    <tr>
+        <th>التاريخ</th>
+        <th>العميل</th>
+        <th>المبلغ (ذمم)</th>
+        <th>الوصف</th>
+    </tr>
+    </thead>
+    <tbody>
+    {% for r in rows %}
+    <tr>
+        <td>{{ r['date'] }}</td>
+        <td>{{ r['customer_name'] or 'بدون اسم' }}</td>
+        <td style="color:red;">{{ r['amount'] }}</td>
+        <td>{{ r['description'] or '' }}</td>
+    </tr>
+    {% endfor %}
+    </tbody>
+</table>
+
+<script>
+    const debtsSearch = document.getElementById('debtsSearch');
+    const debtsRows = document.querySelectorAll('#debtsTable tbody tr');
+
+    if (debtsSearch) {
+        debtsSearch.addEventListener('input', () => {
+            const val = debtsSearch.value.toLowerCase();
+            debtsRows.forEach(row => {
+                const text = row.innerText.toLowerCase();
+                row.style.display = text.includes(val) ? '' : 'none';
+            });
+        });
+    }
+</script>
+
+{% endblock %}

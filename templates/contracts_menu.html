@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+
+{% block content %}
+<h1>قسم العقود</h1>
+<p>اختر نوع العقد المطلوب طباعته:</p>
+
+<div style="display:flex; flex-wrap:wrap; gap:20px;">
+
+    <a href="{{ url_for('contract_supply') }}"
+       style="flex:1; min-width:250px; text-align:center; text-decoration:none;">
+        <div style="background:#fff; padding:20px; border-radius:10px;">
+            <h3>عقد توريد مياه</h3>
+            <p>عقد بين المؤسسة والعميل لتوريد مياه الشرب.</p>
+        </div>
+    </a>
+
+    <a href="{{ url_for('contract_vehicle') }}"
+       style="flex:1; min-width:250px; text-align:center; text-decoration:none;">
+        <div style="background:#fff; padding:20px; border-radius:10px;">
+            <h3>عقد استلام عهدة مركبة</h3>
+            <p>إقرار استلام صهريج وما عليه من تجهيزات.</p>
+        </div>
+    </a>
+
+    <a href="{{ url_for('contract_external') }}"
+       style="flex:1; min-width:250px; text-align:center; text-decoration:none;">
+        <div style="background:#fff; padding:20px; border-radius:10px;">
+            <h3>عقد مع أصحاب الصهاريج</h3>
+            <p>عقد استئجار صهاريج خارجية.</p>
+        </div>
+    </a>
+
+</div>
+{% endblock %}

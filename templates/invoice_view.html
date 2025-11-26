@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<div style="background:#fff; padding:25px; border-radius:10px; max-width:800px; margin:0 auto;">
+
+    <div style="display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:20px;">
+        <div>
+            <h2 style="margin:0;">مؤسسة عدنان سماره لنقل المياه</h2>
+            <p style="margin:2px 0;">خدمات نقل وتوريد مياه الشرب</p>
+            <p style="margin:2px 0;">السجل التجاري: ____________</p>
+            <p style="margin:2px 0;">المقر: إربد — الأردن</p>
+            <p style="margin:2px 0;">الهاتف: ____________</p>
+        </div>
+        <div style="text-align:left;">
+            <h3 style="margin:0;">فاتورة بيع</h3>
+            <p style="margin:4px 0;"><b>رقم الفاتورة:</b> {{ invoice['invoice_no'] }}</p>
+            <p style="margin:4px 0;"><b>التاريخ:</b> {{ invoice['date'] }}</p>
+        </div>
+    </div>
+
+    <hr>
+
+    <h3>بيانات العميل</h3>
+    <p>
+        <b>الاسم:</b> {{ invoice['customer_name'] or 'بدون اسم' }}<br>
+        <b>العنوان:</b> {{ invoice['customer_location'] or '' }}<br>
+        <b>الهاتف:</b> {{ invoice['customer_phone'] or '' }}
+    </p>
+
+    <h3>تفاصيل الفاتورة</h3>
+
+    <table style="width:100%; border-collapse:collapse; margin-bottom:15px;">
+        <thead>
+        <tr>
+            <th style="border:1px solid #ccc; padding:8px;">الوصف</th>
+            <th style="border:1px solid #ccc; padding:8px;">الكمية (م³)</th>
+            <th style="border:1px solid #ccc; padding:8px;">المبلغ</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr>
+            <td style="border:1px solid #ccc; padding:8px;">توريد مياه شرب</td>
+            <td style="border:1px solid #ccc; padding:8px;">{{ invoice['volume'] }}</td>
+            <td style="border:1px solid #ccc; padding:8px;">{{ invoice['amount'] }}</td>
+        </tr>
+        </tbody>
+    </table>
+
+    {% if invoice['notes'] %}
+    <p><b>ملاحظات:</b> {{ invoice['notes'] }}</p>
+    {% endif %}
+
+    <br>
+
+    <div style="display:flex; justify-content:space-between; margin-top:30px;">
+        <div>
+            <p>توقيع العميل: ____________________</p>
+        </div>
+        <div>
+            <p>توقيع المؤسسة: ____________________</p>
+        </div>
+    </div>
+
+    <hr>
+    <p style="font-size:12px; text-align:center;">
+        تمت الطباعة بواسطة نظام إدارة مؤسسة عدنان سماره — تاريخ الطباعة: {{ datetime.utcnow().strftime('%Y-%m-%d') if false else '' }}
+    </p>
+    <!-- السطر فوق بس للديكور، تاريخ الطباعة ممكن تكتبه يدوي لو حاب -->
+</div>
+
+<div class="no-print" style="text-align:center; margin-top:15px;">
+    <button onclick="window.print()">طباعة الفاتورة</button>
+    <a href="{{ url_for('invoices') }}" style="margin-right:10px;">الرجوع لقسم الفواتير</a>
+</div>
+
+{% endblock %}

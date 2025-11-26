@@ -1,0 +1,182 @@
+{% extends "base.html" %}
+
+{% block content %}
+<h1>الصفحة الرئيسية</h1>
+<p>إضافة الإيرادات والمصاريف اليومية، مع جدول موحد للحركة.</p>
+
+<div style="display:flex; flex-wrap:wrap; gap:20px; margin-bottom:20px;">
+
+    <!-- إضافة إيراد -->
+    <div style="background:#fff; padding:15px; border-radius:8px; flex:1; min-width:260px;">
+        <h3>إضافة إيراد اليوم</h3>
+        <form method="post">
+            <input type="hidden" name="form_type" value="add_revenue">
+
+            <label>التاريخ:</label><br>
+            <input type="date" name="date" style="width:100%; margin-bottom:6px;"><br>
+
+            <label>العميل (اختياري):</label><br>
+            <select name="customer_id" style="width:100%; margin-bottom:6px;">
+                <option value="">بدون عميل</option>
+                {% for c in customers %}
+                    <option value="{{ c['id'] }}">{{ c['name'] }}</option>
+                {% endfor %}
+            </select><br>
+
+            <label>المركبة (اختياري):</label><br>
+            <select name="vehicle_id" style="width:100%; margin-bottom:6px;">
+                <option value="">بدون مركبة</option>
+                {% for v in vehicles %}
+                    <option value="{{ v['id'] }}">{{ v['name'] }}</option>
+                {% endfor %}
+            </select><br>
+
+            <label>طريقة الدفع:</label><br>
+            <select name="payment_type" style="width:100%; margin-bottom:6px;">
+                <option value="cash">كاش</option>
+                <option value="card">فيزا</option>
+                <option value="credit">ذمم</option>
+            </select><br>
+
+            <label>حجم نقلة المياه (م³):</label><br>
+            <select name="trip_volume" style="width:100%; margin-bottom:6px;">
+                <option value="">بدون</option>
+                {% for t in trip_sizes %}
+                    <option value="{{ t['water_m3'] }}">{{ t['water_m3'] }}</option>
+                {% endfor %}
+            </select><br>
+
+            <label>المبلغ:</label><br>
+            <input type="number" step="0.01" name="amount" required style="width:100%;"><br>
+
+            <label>الوصف:</label><br>
+            <input type="text" name="description" style="width:100%;"><br>
+
+            <button type="submit" class="no-print">حفظ الإيراد</button>
+        </form>
+    </div>
+
+    <!-- إضافة مصروف -->
+    <div style="background:#fff; padding:15px; border-radius:8px; flex:1; min-width:260px;">
+        <h3>إضافة مصروف اليوم</h3>
+        <form method="post">
+            <input type="hidden" name="form_type" value="add_expense">
+
+            <label>التاريخ:</label><br>
+            <input type="date" name="date" style="width:100%; margin-bottom:6px;"><br>
+
+            <label>نوع المصروف:</label><br>
+            <select name="expense_type_id" style="width:100%; margin-bottom:6px;">
+                <option value="">بدون نوع</option>
+                {% for t in expense_types %}
+                    <option value="{{ t['id'] }}">{{ t['name'] }}</option>
+                {% endfor %}
+            </select><br>
+
+            <label>المستلم:</label><br>
+            <input type="text" name="receiver" style="width:100%;"><br>
+
+            <label>المبلغ:</label><br>
+            <input type="number" step="0.01" name="amount" required style="width:100%;"><br>
+
+            <label>الوصف:</label><br>
+            <input type="text" name="description" style="width:100%;"><br>
+
+            <button type="submit" class="no-print">حفظ المصروف</button>
+        </form>
+    </div>
+</div>
+
+<hr>
+
+<div class="no-print" style="margin-bottom:10px;">
+    <button onclick="window.print()">طباعة الجدول</button>
+    <input id="homeSearch" type="text" placeholder="ابحث في كل الأعمدة..." style="margin-right:10px; width:250px;">
+</div>
+
+<table id="homeTable">
+    <thead>
+    <tr>
+        <th>التاريخ</th>
+        <th>النوع</th>
+        <th>المبلغ</th>
+        <th>حجم النقلة (م³)</th>
+        <th>نوع الدفع / نوع المصروف</th>
+        <th>العميل</th>
+        <th>مستلم المصروف</th>
+        <th>الوصف</th>
+        <th class="no-print">إجراءات</th>
+    </tr>
+    </thead>
+    <tbody>
+    {% for row in rows %}
+    <tr>
+        <td>{{ row['date'] }}</td>
+        <td>{{ row['record_type'] }}</td>
+        <td>
+            {% if row['amount'] < 0 %}
+                <span style="color:red">{{ row['amount'] }}</span>
+            {% else %}
+                <span style="color:green">{{ row['amount'] }}</span>
+            {% endif %}
+        </td>
+        <td>
+            {% if row['source'] == 'revenue' %}
+                {{ row['trip_volume'] or '' }}
+            {% else %}
+                <!-- مصروف ما إله حجم نقلة -->
+            {% endif %}
+        </td>
+        <td>
+            {% if row['source'] == 'revenue' %}
+                {% if row['payment_type'] == 'cash' %}كاش
+                {% elif row['payment_type'] == 'card' %}فيزا
+                {% elif row['payment_type'] == 'credit' %}ذمم
+                {% else %}{{ row['payment_type'] or '' }}{% endif %}
+            {% else %}
+                {{ row['expense_type_name'] or '' }}
+            {% endif %}
+        </td>
+        <td>{{ row['customer_name'] or '' }}</td>
+        <td>
+            {% if row['source'] == 'expense' %}
+                {{ row['receiver'] or '' }}
+            {% endif %}
+        </td>
+        <td>{{ row['description'] }}</td>
+        <td class="no-print">
+            {% if row['source'] == 'revenue' %}
+                <a href="{{ url_for('edit_revenue', rev_id=row['record_id']) }}">تعديل</a>
+                <form method="post" action="{{ url_for('delete_revenue', rev_id=row['record_id']) }}"
+                      style="display:inline;" onsubmit="return confirm('هل أنت متأكد من الحذف؟');">
+                    <button type="submit">حذف</button>
+                </form>
+            {% else %}
+                <a href="{{ url_for('edit_expense', exp_id=row['record_id']) }}">تعديل</a>
+                <form method="post" action="{{ url_for('delete_expense', exp_id=row['record_id']) }}"
+                      style="display:inline;" onsubmit="return confirm('هل أنت متأكد من الحذف؟');">
+                    <button type="submit">حذف</button>
+                </form>
+            {% endif %}
+        </td>
+    </tr>
+    {% endfor %}
+    </tbody>
+</table>
+
+<script>
+    const searchInput = document.getElementById('homeSearch');
+    const rows = document.querySelectorAll('#homeTable tbody tr');
+
+    if (searchInput) {
+        searchInput.addEventListener('input', () => {
+            const val = searchInput.value.toLowerCase();
+            rows.forEach(row => {
+                const text = row.innerText.toLowerCase();
+                row.style.display = text.includes(val) ? '' : 'none';
+            });
+        });
+    }
+</script>
+
+{% endblock %}

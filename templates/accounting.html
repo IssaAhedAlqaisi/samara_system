@@ -1,0 +1,98 @@
+{% extends "base.html" %}
+
+{% block content %}
+<h1>قسم المحاسبة</h1>
+
+<div style="background:#fff; padding:15px; border-radius:8px; margin-bottom:15px;" class="no-print">
+    <h3>تصفية حسب التاريخ</h3>
+    <form method="get">
+        <label>من تاريخ:</label>
+        <input type="date" name="start_date" value="{{ start_date }}" style="margin-left:10px;">
+
+        <label>إلى تاريخ:</label>
+        <input type="date" name="end_date" value="{{ end_date }}" style="margin-left:10px;">
+
+        <button type="submit">تطبيق</button>
+    </form>
+</div>
+
+<div style="background:#fff; padding:15px; border-radius:8px; margin-bottom:15px;">
+    <h3>ملخص</h3>
+    <p>مجموع الإيرادات: <b style="color:green;">{{ total_revenues }}</b></p>
+    <p>مجموع المصاريف: <b style="color:red;">{{ total_expenses }}</b></p>
+    <p>صافي الربح: 
+        {% if net_profit >= 0 %}
+            <b style="color:green;">{{ net_profit }}</b>
+        {% else %}
+            <b style="color:red;">{{ net_profit }}</b>
+        {% endif %}
+    </p>
+</div>
+
+<div class="no-print" style="margin-bottom:10px;">
+    <button onclick="window.print()">طباعة الجدول</button>
+    <input id="accSearch" type="text" placeholder="ابحث في كل الأعمدة..." style="margin-right:10px; width:250px;">
+</div>
+
+<table id="accTable">
+    <thead>
+    <tr>
+        <th>التاريخ</th>
+        <th>النوع</th>
+        <th>المبلغ</th>
+        <th>نوع الدفع</th>
+        <th>نوع المصروف</th>
+        <th>العميل</th>
+        <th>مستلم المصروف</th>
+        <th>الوصف</th>
+    </tr>
+    </thead>
+    <tbody>
+    {% for row in rows %}
+    <tr>
+        <td>{{ row['date'] }}</td>
+        <td>{{ row['record_type'] }}</td>
+        <td>
+            {% if row['amount'] < 0 %}
+                <span style="color:red;">{{ row['amount'] }}</span>
+            {% else %}
+                <span style="color:green;">{{ row['amount'] }}</span>
+            {% endif %}
+        </td>
+        <td>
+            {% if row['record_type'] == 'إيراد' %}
+                {% if row['payment_type'] == 'cash' %}كاش
+                {% elif row['payment_type'] == 'card' %}فيزا
+                {% elif row['payment_type'] == 'credit' %}ذمم
+                {% else %}{{ row['payment_type'] or '' }}{% endif %}
+            {% endif %}
+        </td>
+        <td>
+            {% if row['record_type'] == 'مصروف' %}
+                {{ row['expense_type_name'] or '' }}
+            {% endif %}
+        </td>
+        <td>{{ row['customer_name'] or '' }}</td>
+        <td>{{ row['receiver'] or '' }}</td>
+        <td>{{ row['description'] }}</td>
+    </tr>
+    {% endfor %}
+    </tbody>
+</table>
+
+<script>
+    const accSearch = document.getElementById('accSearch');
+    const accRows = document.querySelectorAll('#accTable tbody tr');
+
+    if (accSearch) {
+        accSearch.addEventListener('input', () => {
+            const val = accSearch.value.toLowerCase();
+            accRows.forEach(row => {
+                const text = row.innerText.toLowerCase();
+                row.style.display = text.includes(val) ? '' : 'none';
+            });
+        });
+    }
+</script>
+
+{% endblock %}

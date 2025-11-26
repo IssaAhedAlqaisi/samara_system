@@ -1,0 +1,113 @@
+{% extends "base.html" %}
+
+{% block content %}
+<h1>قسم الإيرادات</h1>
+
+<div class="no-print" style="background:#fff; padding:15px; border-radius:8px; margin-bottom:15px;">
+    <h3>إضافة إيراد جديد</h3>
+    <form method="post">
+        <label>التاريخ:</label><br>
+        <input type="date" name="date" style="width:100%; max-width:300px; margin-bottom:6px;"><br>
+
+        <label>العميل:</label><br>
+        <select name="customer_id" style="width:100%; max-width:300px; margin-bottom:6px;">
+            <option value="">اختياري</option>
+            {% for c in customers %}
+                <option value="{{ c['id'] }}">{{ c['name'] }}</option>
+            {% endfor %}
+        </select><br>
+
+        <label>المركبة:</label><br>
+        <select name="vehicle_id" style="width:100%; max-width:300px; margin-bottom:6px;">
+            <option value="">اختياري</option>
+            {% for v in vehicles %}
+                <option value="{{ v['id'] }}">{{ v['name'] }}</option>
+            {% endfor %}
+        </select><br>
+
+        <label>طريقة الدفع:</label><br>
+        <select name="payment_type" style="width:100%; max-width:300px; margin-bottom:6px;">
+            <option value="cash">كاش</option>
+            <option value="card">فيزا</option>
+            <option value="credit">ذمم</option>
+        </select><br>
+
+        <label>حجم نقلة المياه (م³):</label><br>
+        <select name="trip_volume" style="width:100%; max-width:300px; margin-bottom:6px;">
+            <option value="">بدون</option>
+            {% for t in trip_sizes %}
+                <option value="{{ t['water_m3'] }}">{{ t['water_m3'] }}</option>
+            {% endfor %}
+        </select><br>
+
+        <label>المبلغ:</label><br>
+        <input type="number" step="0.01" name="amount" required><br>
+
+        <label>الوصف:</label><br>
+        <input type="text" name="description" style="width:100%; max-width:400px;"><br>
+
+        <button type="submit">حفظ الإيراد</button>
+    </form>
+</div>
+
+<div class="no-print" style="margin-bottom:10px;">
+    <button onclick="window.print()">طباعة الجدول</button>
+    <input id="revSearch" type="text" placeholder="ابحث في كل الأعمدة..." style="margin-right:10px; width:250px;">
+</div>
+
+<table id="revTable">
+    <thead>
+    <tr>
+        <th>التاريخ</th>
+        <th>العميل</th>
+        <th>المركبة</th>
+        <th>طريقة الدفع</th>
+        <th>حجم النقلة (م³)</th>
+        <th>المبلغ</th>
+        <th>الوصف</th>
+        <th class="no-print">إجراءات</th>
+    </tr>
+    </thead>
+    <tbody>
+    {% for r in revenues %}
+    <tr>
+        <td>{{ r['date'] }}</td>
+        <td>{{ r['customer_name'] or 'بدون' }}</td>
+        <td>{{ r['vehicle_name'] or 'بدون' }}</td>
+        <td>
+            {% if r['payment_type'] == 'cash' %}كاش
+            {% elif r['payment_type'] == 'card' %}فيزا
+            {% elif r['payment_type'] == 'credit' %}ذمم
+            {% else %}{{ r['payment_type'] or '' }}{% endif %}
+        </td>
+        <td>{{ r['trip_volume'] }}</td>
+        <td>{{ r['amount'] }}</td>
+        <td>{{ r['description'] }}</td>
+        <td class="no-print">
+            <a href="{{ url_for('edit_revenue', rev_id=r['id']) }}">تعديل</a>
+            <form method="post" action="{{ url_for('delete_revenue', rev_id=r['id']) }}"
+                  style="display:inline;" onsubmit="return confirm('حذف هذا الإيراد؟');">
+                <button type="submit">حذف</button>
+            </form>
+        </td>
+    </tr>
+    {% endfor %}
+    </tbody>
+</table>
+
+<script>
+    const revSearch = document.getElementById('revSearch');
+    const revRows = document.querySelectorAll('#revTable tbody tr');
+
+    if (revSearch) {
+        revSearch.addEventListener('input', () => {
+            const val = revSearch.value.toLowerCase();
+            revRows.forEach(row => {
+                const text = row.innerText.toLowerCase();
+                row.style.display = text.includes(val) ? '' : 'none';
+            });
+        });
+    }
+</script>
+
+{% endblock %}

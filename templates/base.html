@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <title>نظام مؤسسة عدنان سماره</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: "Tahoma", Arial, sans-serif;
+            background: #f3f3f3;
+            direction: rtl;
+        }
+
+        .layout {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* ====== القائمة الجانبية ====== */
+        .sidebar {
+            position: fixed;
+            top: 0;
+            right: 0;
+            bottom: 0;
+            width: 260px;
+            background: #111;
+            color: #fff;
+            padding: 20px;
+            overflow-y: auto;
+            transition: transform 0.3s ease;
+            z-index: 1000;
+        }
+
+        .sidebar h2 {
+            margin-top: 0;
+            margin-bottom: 20px;
+            font-size: 20px;
+        }
+
+        .sidebar a {
+            display: block;
+            color: #fff;
+            text-decoration: none;
+            padding: 8px 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+            font-size: 14px;
+        }
+
+        .sidebar a:hover {
+            background: rgba(255, 255, 255, 0.08);
+        }
+
+        /* لما تنسكر القائمة */
+        body.sidebar-collapsed .sidebar {
+            transform: translateX(100%);
+        }
+
+        /* ====== المحتوى الرئيسي ====== */
+        .main {
+            flex: 1;
+            margin-right: 260px; /* نفس عرض القائمة */
+            padding: 15px 20px 30px;
+            transition: margin-right 0.3s ease;
+        }
+
+        body.sidebar-collapsed .main {
+            margin-right: 0; /* ياخد كامل الشاشة */
+        }
+
+        .topbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 15px;
+        }
+
+        /* زر الثلاث شحطات */
+        #menuToggle {
+            background: #111;
+            color: #fff;
+            border: none;
+            padding: 8px 10px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 18px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        #menuToggle span {
+            margin-right: 6px;
+            font-size: 14px;
+        }
+
+        h1 {
+            margin: 0 0 5px 0;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: #fff;
+        }
+
+        th, td {
+            border: 1px solid #ddd;
+            padding: 6px 8px;
+            text-align: center;
+            font-size: 13px;
+        }
+
+        th {
+            background: #f0f0f0;
+        }
+
+        button {
+            cursor: pointer;
+        }
+
+        @media (max-width: 768px) {
+            .sidebar {
+                width: 230px;
+            }
+            .main {
+                margin-right: 260px;
+            }
+            body.sidebar-collapsed .main {
+                margin-right: 0;
+            }
+        }
+
+        @media print {
+            .no-print,
+            .sidebar,
+            #menuToggle {
+                display: none !important;
+            }
+            body {
+                background: #fff;
+            }
+            .main {
+                margin-right: 0;
+                padding: 0;
+            }
+        }
+    </style>
+</head>
+<body>
+<!-- انتبه: ما في class="sidebar-collapsed" هون -->
+
+<div class="layout">
+    <!-- القائمة الجانبية -->
+    <div class="sidebar no-print" id="sidebar">
+        <h2>القائمة</h2>
+        <a href="{{ url_for('home') }}">الصفحة الرئيسية</a>
+        <a href="{{ url_for('revenues') }}">قسم الإيرادات</a>
+        <a href="{{ url_for('expenses') }}">قسم المصاريف</a>
+        <a href="{{ url_for('customers') }}">قسم العملاء</a>
+        <a href="{{ url_for('debts') }}">قسم الذمم</a>
+        <a href="{{ url_for('vehicles') }}">قسم المركبات والعدادات</a>
+        <a href="{{ url_for('accounting') }}">قسم المحاسبة</a>
+        <a href="{{ url_for('invoices') }}">إصدار الفواتير</a>
+        <a href="{{ url_for('contracts_menu') }}">قسم العقود</a>
+    </div>
+
+    <!-- المحتوى -->
+    <div class="main" id="main">
+        <div class="topbar no-print">
+            <button id="menuToggle">
+                ☰
+                <span>القائمة</span>
+            </button>
+            <div></div>
+        </div>
+
+        {% block content %}{% endblock %}
+    </div>
+</div>
+
+<script>
+    const toggleBtn = document.getElementById('menuToggle');
+    const body = document.body;
+
+    // عند تحميل الصفحة: رجّع آخر حالة مخزّنة
+    const savedState = localStorage.getItem('sidebarCollapsed');
+    if (savedState === '1') {
+        body.classList.add('sidebar-collapsed');
+    }
+
+    toggleBtn.addEventListener('click', () => {
+        const collapsed = body.classList.toggle('sidebar-collapsed');
+        // احفظ الحالة في localStorage
+        localStorage.setItem('sidebarCollapsed', collapsed ? '1' : '0');
+    });
+</script>
+
+</body>
+</html>

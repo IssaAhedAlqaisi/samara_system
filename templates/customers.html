@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+
+{% block content %}
+<h1>قسم العملاء</h1>
+
+<div class="no-print" style="background:#fff; padding:15px; border-radius:8px; margin-bottom:15px;">
+    <h3>إضافة عميل جديد</h3>
+    <form method="post">
+        <label>اسم العميل:</label><br>
+        <input type="text" name="name" required><br>
+
+        <label>الموقع:</label><br>
+        <input type="text" name="location"><br>
+
+        <label>رقم الهاتف:</label><br>
+        <input type="text" name="phone"><br>
+
+        <label>ملاحظات:</label><br>
+        <input type="text" name="notes" style="width:100%; max-width:400px;"><br>
+
+        <button type="submit">حفظ العميل</button>
+    </form>
+</div>
+
+<div class="no-print" style="margin-bottom:10px;">
+    <button onclick="window.print()">طباعة الجدول</button>
+</div>
+
+<table>
+    <thead>
+    <tr>
+        <th>الرقم</th>
+        <th>الاسم</th>
+        <th>الموقع</th>
+        <th>الهاتف</th>
+        <th>ملاحظات</th>
+        <th>ذمم عليه</th>
+    </tr>
+    </thead>
+    <tbody>
+    {% for c in customers %}
+    <tr>
+        <td>{{ c['id'] }}</td>
+        <td>{{ c['name'] }}</td>
+        <td>{{ c['location'] }}</td>
+        <td>{{ c['phone'] }}</td>
+        <td>{{ c['notes'] }}</td>
+        <td>{{ c['credit_balance'] }}</td>
+    </tr>
+    {% endfor %}
+    </tbody>
+</table>
+{% endblock %}
